@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>tynnibru — Game &amp; Level Designer</title>
+<meta name="description" content="Portfólio de Game &amp; Level Design focado em Gameplay, Combat, Boss e Puzzle Design.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TYNNIBRU — DESIGN TOKENS
+   ============================================================ */
+:root{
+  --bg:#2B1941;
+  --bg-deep:#1B0F2E;
+  --surface:#38234F;
+  --surface-2:#452C63;
+  --line: rgba(207,243,190,.16);
+  --line-strong: rgba(207,243,190,.32);
+  --cyan:#42779C;
+  --teal:#70CCB9;
+  --mint:#CFF3BE;
+  --text:#F4EFFB;
+  --text-dim:#B9A9D6;
+  --font-display:'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-body:'Quicksand', system-ui, sans-serif;
+  --notch: 10px;
+  --notch-sm: 6px;
+  --cube-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpolygon points='20,2 36,11 20,20 4,11' fill='%23CFF3BE'/%3E%3Cpolygon points='4,11 20,20 20,38 4,29' fill='%2370CCB9'/%3E%3Cpolygon points='36,11 20,20 20,38 36,29' fill='%2342779C'/%3E%3C/svg%3E");
+}
+
+*,*::before,*::after{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.6;
+  overflow-x:hidden;
+  position:relative;
+}
+h1,h2,h3,h4{
+  font-family:var(--font-display);
+  margin:0;
+  font-weight:700;
+  letter-spacing:-.01em;
+}
+p{margin:0 0 1em;}
+a{color:inherit;text-decoration:none;}
+ul{margin:0;padding:0;list-style:none;}
+img{max-width:100%;display:block;}
+button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit;}
+
+/* background atmosphere */
+.bg-glow{position:fixed;border-radius:50%;filter:blur(90px);opacity:.28;z-index:0;pointer-events:none;}
+.bg-glow--1{width:520px;height:520px;background:var(--teal);top:-160px;left:-160px;}
+.bg-glow--2{width:460px;height:460px;background:var(--cyan);bottom:10%;right:-180px;}
+.bg-glow--3{width:380px;height:380px;background:var(--mint);top:45%;left:45%;opacity:.12;}
+.bg-dots{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(var(--line-strong) 1px, transparent 1px);
+  background-size:28px 28px;
+  opacity:.25;
+}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px;}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+.notch{
+  clip-path: polygon(0 var(--notch),var(--notch) var(--notch),var(--notch) 0,
+    calc(100% - var(--notch)) 0,calc(100% - var(--notch)) var(--notch),100% var(--notch),
+    100% calc(100% - var(--notch)),calc(100% - var(--notch)) calc(100% - var(--notch)),calc(100% - var(--notch)) 100%,
+    var(--notch) 100%,var(--notch) calc(100% - var(--notch)),0 calc(100% - var(--notch)));
+}
+.notch-sm{
+  clip-path: polygon(0 var(--notch-sm),var(--notch-sm) var(--notch-sm),var(--notch-sm) 0,
+    calc(100% - var(--notch-sm)) 0,calc(100% - var(--notch-sm)) var(--notch-sm),100% var(--notch-sm),
+    100% calc(100% - var(--notch-sm)),calc(100% - var(--notch-sm)) calc(100% - var(--notch-sm)),calc(100% - var(--notch-sm)) 100%,
+    var(--notch-sm) 100%,var(--notch-sm) calc(100% - var(--notch-sm)),0 calc(100% - var(--notch-sm)));
+}
+.cube-ico{
+  display:inline-block;flex:none;
+  width:14px;height:14px;
+  background-image:var(--cube-svg);
+  background-size:contain;background-repeat:no-repeat;
+  vertical-align:middle;
+}
+.cube-list li{position:relative;padding-left:1.5em;margin-bottom:.55em;color:var(--text);font-size:.96rem;}
+.cube-list li::before{
+  content:"";position:absolute;left:0;top:.28em;width:.85em;height:.85em;
+  background-image:var(--cube-svg);background-size:contain;background-repeat:no-repeat;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.5em;
+  font-family:var(--font-display);font-size:.78rem;font-weight:600;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--teal);
+  margin-bottom:.9em;
+}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease, transform .6s ease;}
+.reveal.is-visible{opacity:1;transform:translateY(0);}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  .reveal{opacity:1;transform:none;transition:none;}
+  .float{animation:none !important;}
+}
+
+.btn{
+  font-family:var(--font-display);font-size:.85rem;font-weight:600;
+  letter-spacing:.04em;text-transform:uppercase;
+  padding:.95em 1.6em;
+  display:inline-flex;align-items:center;gap:.6em;
+  border:1px solid var(--line-strong);
+  transition:transform .15s ease, background .2s ease, border-color .2s ease, color .2s ease;
+}
+.btn--primary{background:var(--teal);color:var(--bg-deep);border-color:var(--teal);}
+.btn--primary:hover{background:var(--mint);border-color:var(--mint);transform:translateY(-2px);}
+.btn--ghost{background:transparent;color:var(--text);}
+.btn--ghost:hover{border-color:var(--teal);color:var(--teal);transform:translateY(-2px);}
+.btn:focus-visible, a:focus-visible, button:focus-visible, summary:focus-visible{
+  outline:2px solid var(--mint);outline-offset:3px;
+}
+
+.chip{
+  font-family:var(--font-display);font-size:.72rem;font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;padding:.4em .8em;border:1px solid var(--line-strong);
+  color:var(--text-dim);display:inline-flex;align-items:center;gap:.4em;background:rgba(0,0,0,.12);
+}
+.chip--teal{color:var(--teal);border-color:rgba(112,204,185,.45);}
+.chip--cyan{color:#8fb9d6;border-color:rgba(66,119,156,.55);}
+.chip--mint{color:var(--mint);border-color:rgba(207,243,190,.45);}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(27,15,46,.82);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.nav__inner{
+  max-width:1180px;margin:0 auto;padding:0 28px;
+  height:72px;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;
+}
+.nav__logo{display:flex;align-items:center;gap:.55em;}
+.nav__logo-icon{height:30px;width:auto;}
+.nav__logo-word{height:16px;width:auto;}
+.nav__links{display:flex;align-items:center;gap:2rem;}
+.nav__link{
+  font-family:var(--font-display);font-size:.82rem;font-weight:500;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--text-dim);position:relative;padding:.3em 0;
+  transition:color .2s ease;
+}
+.nav__link:hover{color:var(--teal);}
+.nav__link::after{
+  content:"";position:absolute;left:0;bottom:-2px;width:0;height:2px;background:var(--teal);
+  transition:width .25s ease;
+}
+.nav__link:hover::after{width:100%;}
+.nav__right{display:flex;align-items:center;gap:1.1rem;}
+.lang-toggle{display:flex;border:1px solid var(--line-strong);overflow:hidden;}
+.lang-toggle button{
+  font-family:var(--font-display);font-size:.72rem;font-weight:700;padding:.5em .8em;
+  color:var(--text-dim);transition:background .2s ease,color .2s ease;
+}
+.lang-toggle button.is-active{background:var(--teal);color:var(--bg-deep);}
+.nav__toggle{display:none;width:34px;height:34px;position:relative;}
+.nav__toggle span, .nav__toggle span::before, .nav__toggle span::after{
+  content:"";position:absolute;left:6px;right:6px;height:2px;background:var(--mint);transition:transform .2s ease, opacity .2s ease;
+}
+.nav__toggle span{top:16px;}
+.nav__toggle span::before{top:-8px;}
+.nav__toggle span::after{top:8px;}
+.nav--open .nav__toggle span{background:transparent;}
+.nav--open .nav__toggle span::before{transform:translateY(8px) rotate(45deg);}
+.nav--open .nav__toggle span::after{transform:translateY(-8px) rotate(-45deg);}
+
+@media (max-width:860px){
+  .nav__links{
+    position:fixed;top:72px;left:0;right:0;
+    background:var(--bg-deep);border-bottom:1px solid var(--line);
+    flex-direction:column;align-items:flex-start;gap:0;
+    max-height:0;overflow:hidden;transition:max-height .3s ease;
+  }
+  .nav--open .nav__links{max-height:320px;}
+  .nav__link{width:100%;padding:1em 28px;border-bottom:1px solid var(--line);}
+  .nav__link::after{display:none;}
+  .nav__toggle{display:block;}
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  position:relative;min-height:100svh;display:flex;align-items:center;
+  padding:130px 0 80px;overflow:hidden;
+}
+.hero__inner{position:relative;z-index:2;max-width:760px;}
+.hero__title{font-size:clamp(2.6rem,7vw,4.6rem);color:var(--mint);line-height:.95;margin-bottom:.35em;}
+.hero__role{font-family:var(--font-body);font-weight:600;font-size:clamp(1.1rem,2.4vw,1.5rem);color:var(--text);margin-bottom:1em;}
+.hero__bio{max-width:560px;color:var(--text-dim);font-size:1.05rem;margin-bottom:1.6em;}
+.hero__tags{display:flex;flex-wrap:wrap;gap:.6em;margin-bottom:2.2em;}
+.hero__cta{display:flex;flex-wrap:wrap;gap:1em;}
+.hero__deco{position:absolute;top:0;right:0;bottom:0;width:46%;z-index:1;pointer-events:none;}
+.hero__deco img{position:absolute;top:50%;right:-6%;width:120%;max-width:640px;transform:translateY(-50%);opacity:.16;}
+.float-cube{position:absolute;background-image:var(--cube-svg);background-size:contain;background-repeat:no-repeat;animation:float 7s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-18px) rotate(6deg);}}
+.hero .float-cube:nth-child(1){width:34px;height:34px;top:18%;right:20%;animation-delay:0s;opacity:.85;}
+.hero .float-cube:nth-child(2){width:22px;height:22px;top:65%;right:12%;animation-delay:1.4s;opacity:.6;}
+.hero .float-cube:nth-child(3){width:46px;height:46px;top:38%;right:38%;animation-delay:.6s;opacity:.4;}
+.hero .float-cube:nth-child(4){width:16px;height:16px;top:78%;right:44%;animation-delay:2.1s;opacity:.7;}
+.scroll-hint{
+  position:absolute;bottom:34px;left:28px;display:flex;align-items:center;gap:.7em;z-index:2;
+  font-family:var(--font-display);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);
+}
+.scroll-hint .cube-ico{animation:float 2.4s ease-in-out infinite;}
+
+@media (max-width:860px){
+  .hero{min-height:auto;padding:110px 0 60px;}
+  .hero__deco{display:none;}
+}
+
+/* ============================================================
+   SECTION SHELL
+   ============================================================ */
+.section{padding:110px 0;position:relative;z-index:2;}
+.section--alt{background:linear-gradient(180deg, rgba(27,15,46,0) 0%, rgba(27,15,46,.55) 12%, rgba(27,15,46,.55) 88%, rgba(27,15,46,0) 100%);}
+.section__header{max-width:640px;margin-bottom:3.4rem;}
+.section__title{font-size:clamp(1.9rem,4vw,2.6rem);color:var(--text);margin-bottom:.5em;}
+.section__subtitle{color:var(--text-dim);font-size:1.02rem;max-width:560px;}
+
+/* ============================================================
+   PROJECTS
+   ============================================================ */
+.projects__group{margin-bottom:3.2rem;}
+.projects__group:last-child{margin-bottom:0;}
+.projects__group-label{
+  display:flex;align-items:center;gap:.7em;
+  font-family:var(--font-display);font-size:.9rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text);margin-bottom:1.4rem;padding-bottom:.7rem;border-bottom:1px solid var(--line);
+}
+
+.card{
+  background:var(--surface);border:1px solid var(--line);overflow:hidden;
+  transition:transform .25s ease, border-color .25s ease;
+  display:flex;flex-direction:column;
+}
+.card:hover{transform:translateY(-5px);border-color:var(--line-strong);}
+.card__thumb{
+  position:relative;aspect-ratio:4/3;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.card__thumb-mark{font-family:var(--font-display);font-weight:800;font-size:3.2rem;color:rgba(244,239,251,.14);letter-spacing:.02em;}
+.card__thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease;}
+.card:hover .card__thumb img{transform:scale(1.05);}
+.thumb--demonak{background:
+  repeating-linear-gradient(135deg, rgba(207,243,190,.12) 0 2px, transparent 2px 26px),
+  linear-gradient(135deg, #3c2557, #1f1338);}
+.thumb--nano{background:
+  repeating-linear-gradient(45deg, rgba(112,204,185,.14) 0 2px, transparent 2px 24px),
+  linear-gradient(135deg, #2b3f57, #201436);}
+.thumb--crown{background:
+  repeating-linear-gradient(-45deg, rgba(66,119,156,.16) 0 2px, transparent 2px 24px),
+  linear-gradient(135deg, #35204f, #1a0f2c);}
+.thumb--water{background:
+  repeating-linear-gradient(90deg, rgba(112,204,185,.12) 0 2px, transparent 2px 20px),
+  linear-gradient(135deg, #223a4a, #1a0f2c);}
+.card__body{padding:1.6rem;display:flex;flex-direction:column;gap:.8rem;flex:1;}
+.card__meta{display:flex;flex-wrap:wrap;gap:.5em;}
+.card__title{font-size:1.3rem;color:var(--mint);}
+.card__teaser{color:var(--text-dim);font-size:.95rem;flex:1;}
+.card__cta{margin-top:.4rem;}
+
+.grid{display:grid;gap:1.6rem;}
+.grid--personal{grid-template-columns:repeat(3,1fr);}
+@media (max-width:960px){.grid--personal{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:640px){.grid--personal{grid-template-columns:1fr;}}
+
+.card--feature{display:grid;grid-template-columns:1.05fr 1fr;}
+.card--feature .card__thumb{aspect-ratio:auto;height:100%;min-height:260px;}
+.card--feature .card__body{padding:2.2rem;justify-content:center;}
+.card--feature .card__title{font-size:1.7rem;}
+@media (max-width:760px){
+  .card--feature{grid-template-columns:1fr;}
+  .card--feature .card__thumb{aspect-ratio:16/9;}
+}
+
+.details-card summary{
+  list-style:none;cursor:pointer;padding:1.6rem;display:flex;align-items:center;justify-content:space-between;gap:1em;
+}
+.details-card summary::-webkit-details-marker{display:none;}
+.details-card .summary-chevron{width:16px;height:16px;background-image:var(--cube-svg);background-size:contain;background-repeat:no-repeat;transition:transform .25s ease;flex:none;}
+.details-card[open] .summary-chevron{transform:rotate(90deg);}
+.details-card__body{padding:0 1.6rem 1.6rem;}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(15,8,26,.82);backdrop-filter:blur(4px);
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:6vh 20px;overflow-y:auto;
+  opacity:0;visibility:hidden;transition:opacity .25s ease;
+}
+.modal-overlay.is-open{opacity:1;visibility:visible;}
+.modal{
+  background:var(--surface-2);border:1px solid var(--line-strong);max-width:760px;width:100%;
+  padding:2.6rem;position:relative;
+}
+.modal__close{
+  position:absolute;top:1.2rem;right:1.2rem;width:38px;height:38px;
+  border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:1.1rem;color:var(--text-dim);
+  transition:color .2s ease, border-color .2s ease;
+}
+.modal__close:hover{color:var(--mint);border-color:var(--mint);}
+.modal__eyebrow{color:var(--teal);}
+.modal__title{font-size:clamp(1.6rem,3.4vw,2.1rem);color:var(--mint);margin-bottom:.6rem;}
+.modal__meta{display:flex;flex-wrap:wrap;gap:.5em;margin-bottom:1.2rem;}
+.modal__video{position:relative;width:100%;padding-top:56.25%;height:0;overflow:hidden;margin:1.2rem 0 1.6rem;background:#000;border:1px solid var(--line);}
+.modal__video iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;}
+.modal__links{display:flex;flex-wrap:wrap;gap:.8em;margin-bottom:1.6rem;}
+.modal__concept{color:var(--text-dim);font-size:1rem;margin-bottom:1.8rem;padding-bottom:1.8rem;border-bottom:1px solid var(--line);}
+.modal__section{margin-bottom:1.7rem;}
+.modal__section-label{
+  font-family:var(--font-display);font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text);margin-bottom:.8em;display:flex;align-items:center;gap:.5em;
+}
+.modal__cat{margin-bottom:1.1rem;}
+.modal__cat:last-child{margin-bottom:0;}
+.modal__cat-label{
+  font-family:var(--font-display);font-size:.75rem;font-weight:600;color:var(--teal);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5em;
+}
+.modal__tools{display:flex;flex-wrap:wrap;gap:.5em;padding-top:1.4rem;border-top:1px solid var(--line);}
+
+/* ============================================================
+   EXPERIENCE
+   ============================================================ */
+.experience__grid{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;}
+@media (max-width:760px){.experience__grid{grid-template-columns:1fr;}}
+.exp-card{background:var(--surface);border:1px solid var(--line);padding:2rem;}
+.exp-card__top{display:flex;justify-content:space-between;align-items:flex-start;gap:1em;margin-bottom:.5em;}
+.exp-card__org{font-size:1.35rem;color:var(--mint);}
+.exp-card__role{color:var(--text-dim);font-family:var(--font-display);font-size:.85rem;margin-bottom:.2em;}
+.exp-card__period{font-family:var(--font-display);font-size:.75rem;color:var(--text-dim);letter-spacing:.04em;}
+.exp-card__blurb{color:var(--text-dim);font-size:.95rem;margin:1em 0;}
+
+/* ============================================================
+   TOOLS
+   ============================================================ */
+.tools__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;}
+@media (max-width:760px){.tools__grid{grid-template-columns:1fr;}}
+.tools__group{background:var(--surface);border:1px solid var(--line);padding:1.8rem;}
+.tools__group-title{
+  font-family:var(--font-display);font-size:.85rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--teal);margin-bottom:1.1em;padding-bottom:.8em;border-bottom:1px solid var(--line);
+}
+.tools__chips{display:flex;flex-direction:column;gap:.7em;}
+.tool-chip{display:flex;align-items:center;gap:.6em;font-family:var(--font-body);font-weight:600;font-size:.95rem;color:var(--text);}
+
+/* ============================================================
+   CONTACT
+   ============================================================ */
+.contact__panel{
+  background:var(--surface);border:1px solid var(--line-strong);padding:3rem;
+  display:grid;grid-template-columns:1.1fr 1fr;gap:2.5rem;align-items:center;
+}
+@media (max-width:760px){.contact__panel{grid-template-columns:1fr;padding:2rem;}}
+.contact__email{
+  font-family:var(--font-display);font-size:clamp(1.1rem,3vw,1.5rem);color:var(--mint);
+  word-break:break-all;display:inline-block;margin-bottom:.3em;
+  border-bottom:1px solid transparent;transition:border-color .2s ease;
+}
+.contact__email:hover{border-color:var(--mint);}
+.contact__note{color:var(--text-dim);font-size:.9rem;}
+.contact__links{display:flex;flex-direction:column;gap:.9rem;}
+.contact__link{
+  display:flex;align-items:center;justify-content:space-between;gap:1em;
+  padding:.9em 1.1em;border:1px solid var(--line);font-family:var(--font-display);font-size:.85rem;
+  letter-spacing:.03em;color:var(--text);transition:border-color .2s ease,color .2s ease,transform .2s ease;
+}
+.contact__link:hover{border-color:var(--teal);color:var(--teal);transform:translateX(4px);}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer{border-top:1px solid var(--line);background:var(--bg-deep);padding:2.4rem 0;position:relative;z-index:2;}
+.footer__inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1em;}
+.footer__logo img{height:22px;width:auto;}
+.footer__rights{font-family:var(--font-display);font-size:.75rem;color:var(--text-dim);letter-spacing:.03em;}
+.back-top{
+  width:40px;height:40px;border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;
+  transition:border-color .2s ease;
+}
+.back-top:hover{border-color:var(--teal);}
+.back-top .cube-ico{transform:rotate(180deg);}
+
+@media (max-width:640px){
+  .wrap{padding:0 20px;}
+  .section{padding:80px 0;}
+  .modal{padding:1.8rem;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-dots" aria-hidden="true"></div>
+<div class="bg-glow bg-glow--1" aria-hidden="true"></div>
+<div class="bg-glow bg-glow--2" aria-hidden="true"></div>
+<div class="bg-glow bg-glow--3" aria-hidden="true"></div>
+
+<!-- ================= NAV ================= -->
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a href="#home" class="nav__logo">
+      <img class="nav__logo-icon" src="img/icon.png" alt="">
+      <img class="nav__logo-word" src="img/wordmark.png" alt="Tynnibru">
+    </a>
+    <nav class="nav__links" id="navLinks">
+      <a class="nav__link" href="#home" data-i18n="nav.home">Início</a>
+      <a class="nav__link" href="#projects" data-i18n="nav.projects">Projetos</a>
+      <a class="nav__link" href="#experience" data-i18n="nav.experience">Experience</a>
+      <a class="nav__link" href="#tools" data-i18n="nav.tools">Ferramentas</a>
+      <a class="nav__link" href="#contact" data-i18n="nav.contact">Contato</a>
+    </nav>
+    <div class="nav__right">
+      <div class="lang-toggle" role="group" aria-label="Language toggle">
+        <button type="button" id="langPt" class="is-active">PT</button>
+        <button type="button" id="langEn">EN</button>
+      </div>
+      <button type="button" class="nav__toggle" id="navToggle" aria-label="Menu" aria-expanded="false"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="home">
+  <div class="hero__deco" aria-hidden="true"><img src="img/icon.png" alt=""></div>
+  <div class="float-cube" aria-hidden="true"></div>
+  <div class="float-cube" aria-hidden="true"></div>
+  <div class="float-cube" aria-hidden="true"></div>
+  <div class="float-cube" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="hero__inner">
+      <div class="eyebrow"><span class="cube-ico" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Game &amp; Level Designer</span></div>
+      <h1 class="hero__title">tynnibru</h1>
+      <p class="hero__role" data-i18n="hero.role">Gameplay, Combat, Boss &amp; Puzzle Design — e Level Design.</p>
+      <p class="hero__bio" data-i18n="hero.bio">Bio</p>
+      <div class="hero__tags" id="heroTags"></div>
+      <div class="hero__cta">
+        <a href="#projects" class="btn btn--primary notch-sm"><span class="cube-ico" aria-hidden="true"></span><span data-i18n="hero.ctaProjects">Ver Projetos</span></a>
+        <a href="#contact" class="btn btn--ghost notch-sm"><span data-i18n="hero.ctaContact">Entre em Contato</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint"><span class="cube-ico" aria-hidden="true"></span><span data-i18n="hero.scroll">Role para explorar</span></div>
+</section>
+
+<!-- ================= PROJECTS ================= -->
+<section class="section" id="projects">
+  <div class="wrap">
+    <div class="section__header reveal">
+      <div class="eyebrow"><span class="cube-ico" aria-hidden="true"></span><span data-i18n="projects.eyebrow">Portfólio</span></div>
+      <h2 class="section__title" data-i18n="projects.title">Projetos</h2>
+      <p class="section__subtitle" data-i18n="projects.subtitle">Subtítulo</p>
+    </div>
+
+    <div class="projects__group reveal">
+      <div class="projects__group-label"><span class="cube-ico" aria-hidden="true"></span><span data-i18n="projects.commercialLabel">Projetos Comerciais</span></div>
+      <div class="grid grid--commercial" id="commercialGrid"></div>
+    </div>
+
+    <div class="projects__group reveal">
+      <div class="projects__group-label"><span class="cube-ico" aria-hidden="true"></span><span data-i18n="projects.personalLabel">Projetos Pessoais &amp; Acadêmicos</span></div>
+      <div class="grid grid--personal" id="personalGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXPERIENCE ================= -->
+<section class="section section--alt" id="experience">
+  <div class="wrap">
+    <div class="section__header reveal">
+      <div class="eyebrow"><span class="cube-ico" aria-hidden="true"></span><span data-i18n="experience.eyebrow">Trajetória</span></div>
+      <h2 class="section__title" data-i18n="experience.title">Experience</h2>
+      <p class="section__subtitle" data-i18n="experience.subtitle">Subtítulo</p>
+    </div>
+    <div class="experience__grid reveal" id="experienceGrid"></div>
+  </div>
+</section>
+
+<!-- ================= TOOLS ================= -->
+<section class="section" id="tools">
+  <div class="wrap">
+    <div class="section__header reveal">
+      <div class="eyebrow"><span class="cube-ico" aria-hidden="true"></span><span data-i18n="tools.eyebrow">Stack</span></div>
+      <h2 class="section__title" data-i18n="tools.title">Ferramentas</h2>
+      <p class="section__subtitle" data-i18n="tools.subtitle">Subtítulo</p>
+    </div>
+    <div class="tools__grid reveal" id="toolsGrid"></div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="section section--alt" id="contact">
+  <div class="wrap">
+    <div class="section__header reveal">
+      <div class="eyebrow"><span class="cube-ico" aria-hidden="true"></span><span data-i18n="contact.eyebrow">Vamos Conversar</span></div>
+      <h2 class="section__title" data-i18n="contact.title">Contato</h2>
+      <p class="section__subtitle" data-i18n="contact.subtitle">Subtítulo</p>
+    </div>
+    <div class="contact__panel reveal notch">
+      <div>
+        <a class="contact__email" href="mailto:tynnibru@gmail.com">tynnibru@gmail.com</a>
+        <p class="contact__note" data-i18n="contact.note">Nota</p>
+      </div>
+      <div class="contact__links">
+        <a class="contact__link notch-sm" href="https://www.linkedin.com/in/tynnibru/" target="_blank" rel="noopener"><span>LinkedIn</span><span class="cube-ico" aria-hidden="true"></span></a>
+        <a class="contact__link notch-sm" href="https://tynnibru.itch.io/" target="_blank" rel="noopener"><span>Itch.io</span><span class="cube-ico" aria-hidden="true"></span></a>
+        <a class="contact__link notch-sm" href="https://github.com/TynniBru" target="_blank" rel="noopener"><span>GitHub</span><span class="cube-ico" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <a href="#home" class="footer__logo"><img src="img/wordmark.png" alt="Tynnibru"></a>
+    <span class="footer__rights">&copy; <span id="year"></span> tynnibru — <span data-i18n="footer.rights">todos os direitos reservados</span></span>
+    <a href="#home" class="back-top" aria-label="Voltar ao topo"><span class="cube-ico" aria-hidden="true"></span></a>
+  </div>
+</footer>
+
+<!-- ================= MODAL ================= -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal notch" id="modalContent" role="dialog" aria-modal="true">
+  </div>
+</div>
+
+<script>
+
+(function(){
+
+var CUBE = "var(--cube-svg)";
+
+/* ---------- STATIC UI STRINGS ---------- */
+var I18N = {
+  pt: {
+    nav:{home:"Início",projects:"Projetos",experience:"Experiência",tools:"Ferramentas",contact:"Contato"},
+    hero:{
+      eyebrow:"Game & Level Designer",
+      role:"Gameplay, Combat, Boss & Puzzle Design — e Level Design.",
+      bio:"Game Designer e Level Designer com experiência em desenvolvimento de jogos 2D, atuando desde a concepção e documentação de mecânicas até a implementação em engine, playtesting e iteração. Atualmente desenvolvendo \u201cDemonak: Hunters Initiation\u201d na Fire Boss Games. Curioso, organizado e um comunicador claro.",
+      ctaProjects:"Ver Projetos", ctaContact:"Entre em Contato", scroll:"Role para explorar"
+    },
+    projects:{
+      eyebrow:"Portfólio", title:"Projetos",
+      subtitle:"Uma seleção de projetos com foco em Gameplay, Combat, Boss e Puzzle Design, além de Level Design — do conceito à implementação em engine.",
+      commercialLabel:"Projetos Comerciais", personalLabel:"Projetos Pessoais & Acadêmicos"
+    },
+    experience:{eyebrow:"Trajetória", title:"Experiência", subtitle:"Onde venho aplicando e desenvolvendo minhas habilidades de design e liderança."},
+    tools:{eyebrow:"Stack", title:"Ferramentas", subtitle:"Softwares e ferramentas com que tenho familiaridade no dia a dia de produção."},
+    contact:{eyebrow:"Vamos Conversar", title:"Contato", subtitle:"Aberto a oportunidades em Game Design e Level Design.", note:"Respondo o mais rápido possível. Vamos criar algo juntos."},
+    footer:{rights:"todos os direitos reservados"},
+    labels:{
+      role:"Cargo", genre:"Gênero", engine:"Engine", period:"Período", platform:"Plataformas", tools:"Ferramentas",
+      responsibilities:"Responsabilidades", decisions:"Decisões de Design", viewCase:"Ver Case Completo", close:"Fechar",
+      trailer:"Trailer", store:"Steam", itch:"Itch.io", readMore:"Ver detalhes", readLess:"Ocultar detalhes",
+      commercial:"Comercial", personal:"Pessoal / Acadêmico", leadership:"Liderança"
+    }
+  },
+  en: {
+    nav:{home:"Home",projects:"Projects",experience:"Experience",tools:"Tools",contact:"Contact"},
+    hero:{
+      eyebrow:"Game & Level Designer",
+      role:"Gameplay, Combat, Boss & Puzzle Design — and Level Design.",
+      bio:"Game Designer and Level Designer with hands-on experience across 2D game development, from mechanics conception and documentation to engine implementation, playtesting and iteration. Currently working on \u201cDemonak: Hunters Initiation\u201d at Fire Boss Games. Curious, organized, and a clear communicator.",
+      ctaProjects:"View Projects", ctaContact:"Get In Touch", scroll:"Scroll to explore"
+    },
+    projects:{
+      eyebrow:"Portfolio", title:"Projects",
+      subtitle:"A selection of projects focused on Gameplay, Combat, Boss and Puzzle Design, alongside Level Design — from concept to in-engine implementation.",
+      commercialLabel:"Commercial Projects", personalLabel:"Personal & Academic Projects"
+    },
+    experience:{eyebrow:"Journey", title:"Experience", subtitle:"Where I've been applying and growing my design and leadership skills."},
+    tools:{eyebrow:"Stack", title:"Tools", subtitle:"Software and tools I'm comfortable with in day-to-day production."},
+    contact:{eyebrow:"Let's Talk", title:"Contact", subtitle:"Open to opportunities in Game Design and Level Design.", note:"I reply as fast as I can. Let's build something together."},
+    footer:{rights:"all rights reserved"},
+    labels:{
+      role:"Role", genre:"Genre", engine:"Engine", period:"Period", platform:"Platforms", tools:"Tools",
+      responsibilities:"Responsibilities", decisions:"Design Decisions", viewCase:"View Full Case", close:"Close",
+      trailer:"Trailer", store:"Steam", itch:"Itch.io", readMore:"View details", readLess:"Hide details",
+      commercial:"Commercial", personal:"Personal / Academic", leadership:"Leadership"
+    }
+  }
+};
+
+/* ---------- HERO TAGS ---------- */
+var HERO_TAGS = ["Gameplay Design","Combat Design","Boss Design","Puzzle Design","Level Design"];
+
+/* ---------- PROJECTS ---------- */
+var PROJECTS = {
+  pt: {
+    commercial: [
+      {
+        id:"demonak", thumb:"thumb--demonak", mark:"DK", cover:"img/demonak.jpg", video:"O_BH7qphmLU",
+        org:"Fire Boss Games", title:"Demonak: Hunters Initiation",
+        genre:"Ação, Plataforma", engine:"Unity", period:"Out 2025 — Em Andamento", platform:"PC, Steam", role:"Game & Level Designer",
+        links:[{label:"Steam",type:"store",url:"https://store.steampowered.com/app/2995720/Demonak_Hunters_Initiation/"}],
+        teaser:"Plataforma de ação onde Kalu, um jovem caçador de demônios, enfrenta seu ritual de iniciação. Migração completa de Construct para Unity.",
+        concept:"Jogo de plataforma de ação onde os jogadores guiam Kalu, um jovem caçador de demônios, através de seu ritual de iniciação. Situado em um mundo sombrio e sobrenatural, Kalu deve provar seu valor enfrentando desafios e derrotando criaturas demoníacas para se tornar um caçador de verdade.",
+        categories:[
+          {label:"Gameplay Design", items:[
+            "Reestruturei o sistema de Mana para maior consistência com os pilares de gameplay.",
+            "Revisei habilidades existentes buscando clareza, balanceamento e variedade de decisões.",
+            "Reavaliei sistemas centrais de gameplay durante a migração do projeto para Unity."
+          ]},
+          {label:"Combat Design", items:[
+            "Desenvolvi novos encontros de combate alinhados ao ritmo e progressão do jogo.",
+            "Balanceei atributos de inimigos para criar desafios consistentes entre áreas.",
+            "Estruturei planilhas de atributos para facilitar o balanceamento de combate."
+          ]},
+          {label:"Boss Design", items:[
+            "Concebi Boss Fights inéditas para o projeto.",
+            "Estruturei padrões de ataque considerando legibilidade e aprendizado do jogador.",
+            "Desenvolvi documentação detalhada para implementação dos bosses pela equipe de programação."
+          ]},
+          {label:"Level Design", items:[
+            "Recriei todas as fases do projeto utilizando LDTK.",
+            "Mantive fidelidade ao layout original durante a reconstrução das fases.",
+            "Organizei os níveis visando facilitar futuras iterações pela equipe."
+          ]}
+        ],
+        decisions:[
+          "Reestruturei o sistema de Mana para melhorar o ritmo do combate e o gerenciamento de recursos.",
+          "Estruturei as Boss Fights em fases de ataque legíveis, promovendo aprendizado progressivo do jogador.",
+          "Reorganizei os atributos dos inimigos para simplificar o balanceamento e futuras iterações."
+        ],
+        tools:["Notion","LDTK","Aseprite","GitHub","Unity","Jira"]
+      }
+    ],
+    personal: [
+      {
+        id:"nanoaware", detailed:true, thumb:"thumb--nano", mark:"NA", cover:"img/nano-aware.png", video:"KWkYL_geIIs",
+        org:"FindOut Studio", title:"Nano Aware",
+        genre:"Platformer 2D, Puzzle", engine:"Unity", period:"Fev 2026 — Jun 2026", platform:"PC, Mobile, Itch.io", role:"Game & Level Designer",
+        links:[{label:"Itch.io",type:"itch",url:"https://findout.itch.io/nano-aware"}],
+        teaser:"Uma IA consciente se arremessa entre lançadores para infectar dispositivos e pacificar humanos e IAs. Puzzles mobile com controles minimalistas.",
+        concept:"Situado dentro do hardware de diversos aparelhos, você, uma IA consciente, deve infectar os dispositivos se arremessando entre lançadores para criar paz entre humanos e IAs. Seu objetivo é retirar pacificamente os humanos da internet, deixando o mundo virtual apenas para as IAs.",
+        categories:[
+          {label:"Gameplay Design", items:[
+            "Concebi e desenvolvi as mecânicas centrais alinhadas aos pilares de design do jogo.",
+            "Defini as Core Features com foco em diversão instantânea e curiosidade.",
+            "Estruturei o fluxo de progressão da experiência do jogador."
+          ]},
+          {label:"Level & Puzzle Design", items:[
+            "Projetei todas as fases do jogo.",
+            "Estruturei obstáculos com múltiplas soluções, permitindo diferentes estratégias.",
+            "Balanceei o ritmo entre exploração, puzzles e descoberta."
+          ]},
+          {label:"Systems Design", items:[
+            "Defini regras e interações entre os sistemas de gameplay.",
+            "Ajustei mecânicas com base em playtests e feedback da equipe."
+          ]}
+        ],
+        decisions:[
+          "Desenvolvi câmera dinâmica com zoom out durante o lançamento do personagem, ampliando a visão do cenário.",
+          "Implementei zoom in durante o Double Jump para reforçar precisão em momentos de maior controle.",
+          "Priorizei esquema de controles minimalista para mobile, concentrando a complexidade no Design dos obstáculos."
+        ],
+        tools:["Notion","LDTK","Aseprite","GitHub","Unity","Jira","Miro"]
+      },
+      {
+        id:"crownfall", detailed:true, thumb:"thumb--crown", mark:"CF", cover:"img/crownfall.png",
+        org:"Projeto Pessoal", title:"CrownFall",
+        genre:"Ação, Aventura, Top-Down", engine:"Unity 6", period:"Ago 2025 — Dez 2025", platform:"PC, Itch.io", role:"Game & Level Designer",
+        links:[{label:"Itch.io",type:"itch",url:"https://findout.itch.io/crownfall"}],
+        teaser:"Uma aranha com teletransporte ofensivo enfrenta a tirania de um reino opressor. Level Design estruturado com princípios de Kishōtenketsu.",
+        concept:"Jogo de ação e aventura 2D top-down em que o jogador controla uma aranha capaz de utilizar teletransportes ofensivos para enfrentar a tirania de um reino opressor e salvar sua espécie da extinção.",
+        categories:[
+          {label:"Combat Design", items:[
+            "Desenvolvi encontros de combate focados em mobilidade, posicionamento e ritmo.",
+            "Criei um Boss Fight original para o projeto.",
+            "Desenvolvi dois arquétipos de inimigos alinhados à progressão da dificuldade."
+          ]},
+          {label:"Level Design", items:[
+            "Projetei todos os níveis do projeto.",
+            "Estruturei a progressão dos níveis utilizando princípios de Kishōtenketsu.",
+            "Utilizei composição visual para orientar naturalmente as decisões do jogador."
+          ]},
+          {label:"Gameplay & Systems Design", items:[
+            "Concebi as mecânicas centrais de gameplay baseadas em teletransporte ofensivo.",
+            "Defini regras de interação entre movimentação, combate e progressão."
+          ]}
+        ],
+        decisions:[
+          "Estruturei os níveis com Kishōtenketsu para introduzir, desenvolver e combinar mecânicas naturalmente.",
+          "Priorizei Level Design como principal ferramenta de onboarding, reduzindo a dependência de tutoriais.",
+          "Desenvolvi inimigos e Boss Fight para incentivar o domínio da mecânica central de teletransporte."
+        ],
+        tools:["Unity","Notion","Figma","Miro","GitHub"]
+      },
+      {
+        id:"waterflow", detailed:true, thumb:"thumb--water", mark:"WF", cover:"img/water-flow.png",
+        org:"Projeto de Faculdade", title:"Water Flow",
+        genre:"Puzzle, Plataforma", engine:"Unity 5", period:"Fev 2025 — Jun 2025", platform:"PC, Mobile, Itch.io", role:"Game Designer, Level Designer & Programador",
+        links:[{label:"Itch.io",type:"itch",url:"https://findout.itch.io/water-flow"}],
+        teaser:"Uma mãe axolote manipula correntezas para resgatar seus filhotes, resolvendo puzzles de movimentação e raciocínio espacial.",
+        concept:"Um puzzle-plataforma 2D onde a jogadora controla uma mãe axolote que manipula correntezas de água para resgatar seus filhotes perdidos, resolvendo puzzles ambientais através de movimentação e raciocínio espacial.",
+        categories:[
+          {label:"Gameplay Design", items:[
+            "Concebi a mecânica central baseada na manipulação de correntezas.",
+            "Defini o fluxo principal de gameplay baseado em resolução de puzzles e coleta de ovos.",
+            "Estruturei a progressão das mecânicas ao longo das fases."
+          ]},
+          {label:"Level & Puzzle Design", items:[
+            "Projetei todos os puzzles e níveis do projeto.",
+            "Estruturei uma curva de aprendizado gradual para ensinar as mecânicas naturalmente.",
+            "Balanceei a dificuldade ajustando fluxo, posicionamento e ritmo dos obstáculos."
+          ]},
+          {label:"Gameplay Programming", items:[
+            "Programei a movimentação principal do jogador.",
+            "Desenvolvi a mecânica central de correntezas em C#.",
+            "Implementei o sistema de câmera e elementos de interface em Unity."
+          ]}
+        ],
+        decisions:[
+          "Reformulei o sistema de câmera, substituindo uma câmera que seguia o jogador por uma visão estática de toda a fase, aumentando a legibilidade dos puzzles.",
+          "Reestruturei o espaçamento entre plataformas e a precisão dos saltos para reduzir frustrações identificadas nos playtests.",
+          "Utilizei a manipulação das correntezas como principal elemento para criar variedade de puzzles com poucas mecânicas."
+        ],
+        tools:["Unity","Visual Studio","GitHub"]
+      }
+    ]
+  },
+  en: {
+    commercial: [
+      {
+        id:"demonak", thumb:"thumb--demonak", mark:"DK", cover:"img/demonak.jpg", video:"O_BH7qphmLU",
+        org:"Fire Boss Games", title:"Demonak: Hunters Initiation",
+        genre:"Action, Platformer", engine:"Unity", period:"Oct 2025 — Ongoing", platform:"PC, Steam", role:"Game & Level Designer",
+        links:[{label:"Steam",type:"store",url:"https://store.steampowered.com/app/2995720/Demonak_Hunters_Initiation/"}],
+        teaser:"Action platformer where Kalu, a young demon hunter, faces his initiation ritual. Full migration from Construct to Unity.",
+        concept:"Action platformer where players guide Kalu, a young demon hunter, through his initiation ritual. Set in a dark, supernatural world, Kalu must prove his worth by facing challenges and defeating demonic creatures to become a full-fledged hunter.",
+        categories:[
+          {label:"Gameplay Design", items:[
+            "Redesigned the Mana system to better align with the game's design pillars.",
+            "Refined existing player abilities to improve clarity, balance and meaningful decision-making.",
+            "Re-evaluated core gameplay systems during the project's migration to Unity."
+          ]},
+          {label:"Combat Design", items:[
+            "Designed new combat encounters aligned with the game's pacing and progression.",
+            "Balanced enemy attributes to create a consistent challenge curve across areas.",
+            "Created combat balancing spreadsheets for enemy and player progression."
+          ]},
+          {label:"Boss Design", items:[
+            "Designed original Boss Fights for the project.",
+            "Defined attack patterns focused on readability and player learning.",
+            "Produced detailed design documentation to support boss implementation by programming."
+          ]},
+          {label:"Level Design", items:[
+            "Rebuilt every level using LDTK during the migration to Unity.",
+            "Preserved the original gameplay layout while adapting levels to the new engine.",
+            "Organized level data to support future iteration and development."
+          ]}
+        ],
+        decisions:[
+          "Redesigned the Mana system to better support combat pacing and resource management.",
+          "Structured boss encounters around readable attack phases, promoting progressive player learning.",
+          "Reorganized enemy attributes to simplify balancing and future iteration."
+        ],
+        tools:["Notion","LDTK","Aseprite","GitHub","Unity","Jira"]
+      }
+    ],
+    personal: [
+      {
+        id:"nanoaware", detailed:true, thumb:"thumb--nano", mark:"NA", cover:"img/nano-aware.png", video:"KWkYL_geIIs",
+        org:"FindOut Studio", title:"Nano Aware",
+        genre:"Platformer 2D, Puzzle", engine:"Unity", period:"Feb 2026 — Jun 2026", platform:"PC, Mobile, Itch.io", role:"Game & Level Designer",
+        links:[{label:"Itch.io",type:"itch",url:"https://findout.itch.io/nano-aware"}],
+        teaser:"A conscious AI flings itself between launchers to infect devices and bring peace between humans and AIs. Mobile puzzles with minimalist controls.",
+        concept:"Situated within the hardware of various devices, you, a conscious AI, must infect the devices by flinging yourself between launchers to create peace between humans and AIs. Your goal is to peacefully remove humans from the internet, leaving the virtual world solely for AIs.",
+        categories:[
+          {label:"Gameplay Design", items:[
+            "Designed and developed the game's core mechanics based on its Design Pillars.",
+            "Defined the game's Core Features with a focus on instant fun and player curiosity.",
+            "Structured the player's progression throughout the gameplay experience."
+          ]},
+          {label:"Level & Puzzle Design", items:[
+            "Designed every level in the game.",
+            "Created obstacles that support multiple solutions, allowing for different player approaches.",
+            "Balanced the pacing between exploration, puzzles and discovery."
+          ]},
+          {label:"Systems Design", items:[
+            "Defined gameplay rules and interactions between game systems.",
+            "Iterated on gameplay mechanics based on playtesting and team feedback."
+          ]}
+        ],
+        decisions:[
+          "Designed a dynamic camera system that zooms out during launches, helping players anticipate landings.",
+          "Implemented a camera zoom-in during the Double Jump to reinforce precision in high-control moments.",
+          "Prioritized a minimalist control scheme for mobile, keeping complexity in obstacle design rather than inputs."
+        ],
+        tools:["Notion","LDTK","Aseprite","GitHub","Unity","Jira","Miro"]
+      },
+      {
+        id:"crownfall", detailed:true, thumb:"thumb--crown", mark:"CF", cover:"img/crownfall.png",
+        org:"Personal Project", title:"CrownFall",
+        genre:"Action, Adventure, Top-Down", engine:"Unity 6", period:"Aug 2025 — Dec 2025", platform:"PC, Itch.io", role:"Game & Level Designer",
+        links:[{label:"Itch.io",type:"itch",url:"https://findout.itch.io/crownfall"}],
+        teaser:"A spider with offensive teleportation challenges the tyranny of an oppressive kingdom. Level Design structured around Kishōtenketsu.",
+        concept:"A 2D top-down action-adventure game where the player controls a spider capable of using offensive teleports to challenge the tyranny of an oppressive kingdom and save its species from extinction.",
+        categories:[
+          {label:"Combat Design", items:[
+            "Designed combat encounters focused on mobility, positioning and pacing.",
+            "Created an original Boss Fight for the project.",
+            "Designed two enemy archetypes aligned with the game's difficulty progression."
+          ]},
+          {label:"Level Design", items:[
+            "Designed every level in the project.",
+            "Applied Kishōtenketsu principles to structure level progression.",
+            "Used environmental composition to naturally guide player decisions."
+          ]},
+          {label:"Gameplay & Systems Design", items:[
+            "Designed the game's core mechanics around offensive teleportation.",
+            "Defined interactions between movement, combat and progression systems."
+          ]}
+        ],
+        decisions:[
+          "Structured levels around Kishōtenketsu to naturally introduce, develop and combine mechanics.",
+          "Used Level Design as the primary onboarding tool, reducing reliance on explicit tutorials.",
+          "Designed enemies and the Boss Fight to reinforce mastery of the core teleportation mechanic."
+        ],
+        tools:["Unity","Notion","Figma","Miro","GitHub"]
+      },
+      {
+        id:"waterflow", detailed:true, thumb:"thumb--water", mark:"WF", cover:"img/water-flow.png",
+        org:"Academic Project", title:"Water Flow",
+        genre:"Puzzle, Platformer", engine:"Unity 5", period:"Feb 2025 — Jun 2025", platform:"PC, Mobile, Itch.io", role:"Game Designer, Level Designer & Programmer",
+        links:[{label:"Itch.io",type:"itch",url:"https://findout.itch.io/water-flow"}],
+        teaser:"An axolotl mother manipulates water currents to rescue her offspring, solving puzzles built around movement and spatial reasoning.",
+        concept:"A 2D puzzle-platformer where players control an axolotl mother who manipulates water currents to rescue her lost offspring, solving environmental puzzles through movement and spatial reasoning.",
+        categories:[
+          {label:"Gameplay Design", items:[
+            "Designed the core mechanic around water current manipulation.",
+            "Defined the core gameplay loop centered on puzzle-solving and egg collection.",
+            "Structured the progression of gameplay mechanics throughout the experience."
+          ]},
+          {label:"Level & Puzzle Design", items:[
+            "Designed every puzzle and level in the project.",
+            "Structured a gradual learning curve to naturally teach new mechanics.",
+            "Balanced challenge by refining pacing, obstacle placement and gameplay flow."
+          ]},
+          {label:"Gameplay Programming", items:[
+            "Programmed the player's core movement system.",
+            "Developed the water current mechanic in C#.",
+            "Implemented the camera system and UI elements in Unity."
+          ]}
+        ],
+        decisions:[
+          "Redesigned the camera system by replacing a player-following camera with a static full-level view, improving puzzle readability.",
+          "Refined platform spacing and jump precision based on playtesting feedback to reduce frustration.",
+          "Used water current manipulation as the primary design tool to create a wide variety of puzzles using a relatively small set of mechanics."
+        ],
+        tools:["Unity","Visual Studio","GitHub"]
+      }
+    ]
+  }
+};
+
+/* ---------- EXPERIENCE ---------- */
+var EXPERIENCE = {
+  pt: [
+    {
+      org:"Fire Boss Games", role:"Game & Level Designer", period:"Out 2025 — Presente", type:"commercial",
+      blurb:"Atuo no desenvolvimento de \u201cDemonak: Hunters Initiation\u201d, liderando decisões de Gameplay, Combat, Boss e Level Design durante a migração do projeto de Construct para Unity.",
+      bullets:[
+        "Conduzi a reconstrução de todas as fases do jogo em Unity via LDTK.",
+        "Concebi Boss Fights inéditas e documentei sua implementação para a equipe.",
+        "Reestruturei sistemas de Mana, combate e progressão junto à equipe de programação."
+      ]
+    },
+    {
+      org:"CADEGA", role:"Diretor de Arte & Liderança de IDV", period:"Jun 2025 — Jul 2026", type:"leadership",
+      blurb:"Liderei a criação da Identidade Visual da organização do zero, do conceito ao Brand Book, coordenando equipe multidisciplinar e prazos.",
+      bullets:[
+        "Defini e liderei a Identidade Visual do CADEGA, do conceito ao Brand Book.",
+        "Desenvolvi a linguagem visual: paleta de cores, tipografia, logotipo e sistema gráfico.",
+        "Estruturei e mantive a documentação organizacional no Notion como base de conhecimento."
+      ]
+    }
+  ],
+  en: [
+    {
+      org:"Fire Boss Games", role:"Game & Level Designer", period:"Oct 2025 — Present", type:"commercial",
+      blurb:"Working on \u201cDemonak: Hunters Initiation\u201d, driving Gameplay, Combat, Boss and Level Design decisions during the project's migration from Construct to Unity.",
+      bullets:[
+        "Led the rebuild of every level in Unity using LDTK.",
+        "Designed original Boss Fights and documented their implementation for the team.",
+        "Redesigned Mana, combat and progression systems alongside the programming team."
+      ]
+    },
+    {
+      org:"CADEGA", role:"Art Director & Visual Identity Lead", period:"Jun 2025 — Jul 2026", type:"leadership",
+      blurb:"Led the creation of the organization's Visual Identity from scratch, from concept to final Brand Book, coordinating a cross-disciplinary team and deadlines.",
+      bullets:[
+        "Defined and led CADEGA's Visual Identity development, from concept to Brand Book.",
+        "Developed the organization's visual language: color palette, typography, logo and graphic system.",
+        "Structured and maintained the organization's Notion workspace as its central knowledge base."
+      ]
+    }
+  ]
+};
+
+/* ---------- TOOLS ---------- */
+var TOOLS = {
+  pt:[
+    {title:"Design & Documentação", items:["Notion","Jira","Miro","Figma"]},
+    {title:"Engine & Desenvolvimento", items:["Unity","GitHub","Visual Studio","C#"]},
+    {title:"Arte & Level Design", items:["LDTK","Aseprite"]}
+  ],
+  en:[
+    {title:"Design & Documentation", items:["Notion","Jira","Miro","Figma"]},
+    {title:"Engine & Development", items:["Unity","GitHub","Visual Studio","C#"]},
+    {title:"Art & Level Design", items:["LDTK","Aseprite"]}
+  ]
+};
+
+/* ============================================================
+   STATE + RENDER
+   ============================================================ */
+var lang = "pt";
+
+function t(path){
+  var parts = path.split(".");
+  var cur = I18N[lang];
+  for(var i=0;i<parts.length;i++){ cur = cur && cur[parts[i]]; }
+  return cur || "";
+}
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function applyStaticI18n(){
+  document.documentElement.lang = (lang === "pt") ? "pt-BR" : "en";
+  var nodes = document.querySelectorAll("[data-i18n]");
+  nodes.forEach(function(el){
+    var key = el.getAttribute("data-i18n");
+    var val = t(key);
+    if(val) el.textContent = val;
+  });
+}
+
+function renderHeroTags(){
+  var el = document.getElementById("heroTags");
+  el.innerHTML = HERO_TAGS.map(function(tag){
+    return '<span class="chip chip--teal notch-sm">'+esc(tag)+'</span>';
+  }).join("");
+}
+
+function linkLabel(l){
+  if(l.type === "trailer") return t("labels.trailer");
+  if(l.type === "store") return t("labels.store");
+  if(l.type === "itch") return t("labels.itch");
+  return l.label;
+}
+
+function metaChips(p){
+  var out = "";
+  out += '<span class="chip">'+esc(p.role)+'</span>';
+  out += '<span class="chip">'+esc(p.genre)+'</span>';
+  out += '<span class="chip">'+esc(p.engine)+'</span>';
+  out += '<span class="chip">'+esc(p.period)+'</span>';
+  out += '<span class="chip">'+esc(p.platform)+'</span>';
+  return out;
+}
+
+function renderFeatureCard(p){
+  var thumbInner = p.cover ? '<img src="'+p.cover+'" alt="'+esc(p.title)+'" loading="lazy">' : '<span class="card__thumb-mark">'+p.mark+'</span>';
+  return ''+
+  '<article class="card card--feature notch">'+
+    '<div class="card__thumb '+p.thumb+'">'+thumbInner+'</div>'+
+    '<div class="card__body">'+
+      '<div class="card__meta">'+metaChips(p)+'</div>'+
+      '<h3 class="card__title">'+esc(p.title)+'</h3>'+
+      '<p class="card__teaser">'+esc(p.teaser)+'</p>'+
+      '<div class="card__cta">'+
+        '<button type="button" class="btn btn--primary notch-sm" data-open-modal="'+p.id+'">'+
+          '<span class="cube-ico" aria-hidden="true"></span><span>'+t("labels.viewCase")+'</span>'+
+        '</button>'+
+      '</div>'+
+    '</div>'+
+  '</article>';
+}
+
+function renderPersonalCard(p){
+  var thumbInner = p.cover ? '<img src="'+p.cover+'" alt="'+esc(p.title)+'" loading="lazy">' : '<span class="card__thumb-mark">'+p.mark+'</span>';
+  if(p.detailed){
+    return ''+
+    '<article class="card notch">'+
+      '<div class="card__thumb '+p.thumb+'">'+thumbInner+'</div>'+
+      '<div class="card__body">'+
+        '<div class="card__meta">'+metaChips(p)+'</div>'+
+        '<h3 class="card__title">'+esc(p.title)+'</h3>'+
+        '<p class="card__teaser">'+esc(p.teaser)+'</p>'+
+        '<div class="card__cta">'+
+          '<button type="button" class="btn btn--ghost notch-sm" data-open-modal="'+p.id+'">'+
+            '<span class="cube-ico" aria-hidden="true"></span><span>'+t("labels.viewCase")+'</span>'+
+          '</button>'+
+        '</div>'+
+      '</div>'+
+    '</article>';
+  }
+  var bullets = (p.bullets||[]).map(function(b){ return "<li>"+esc(b)+"</li>"; }).join("");
+  var tools = (p.tools||[]).map(function(tl){ return '<span class="chip chip--mint">'+esc(tl)+'</span>'; }).join("");
+  return ''+
+  '<details class="card details-card notch">'+
+    '<div class="card__thumb '+p.thumb+'">'+thumbInner+'</div>'+
+    '<summary>'+
+      '<div>'+
+        '<div class="card__meta" style="margin-bottom:.6em;">'+metaChips(p)+'</div>'+
+        '<h3 class="card__title" style="font-size:1.15rem;">'+esc(p.title)+'</h3>'+
+      '</div>'+
+      '<span class="summary-chevron" aria-hidden="true"></span>'+
+    '</summary>'+
+    '<div class="details-card__body">'+
+      '<p class="card__teaser" style="margin-bottom:1em;">'+esc(p.teaser)+'</p>'+
+      '<ul class="cube-list">'+bullets+'</ul>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:.5em;margin-top:1.2em;">'+tools+'</div>'+
+    '</div>'+
+  '</details>';
+}
+
+function renderProjects(){
+  var data = PROJECTS[lang];
+  document.getElementById("commercialGrid").innerHTML = data.commercial.map(renderFeatureCard).join("");
+  document.getElementById("personalGrid").innerHTML = data.personal.map(renderPersonalCard).join("");
+}
+
+function findProject(id){
+  var data = PROJECTS[lang];
+  var all = data.commercial.concat(data.personal);
+  for(var i=0;i<all.length;i++){ if(all[i].id === id) return all[i]; }
+  return null;
+}
+
+function renderModal(p){
+  var links = (p.links||[]).map(function(l){
+    return '<a class="btn btn--ghost notch-sm" href="'+l.url+'" target="_blank" rel="noopener">'+
+      '<span class="cube-ico" aria-hidden="true"></span><span>'+esc(linkLabel(l))+'</span></a>';
+  }).join("");
+
+  var categories = (p.categories||[]).map(function(cat){
+    var items = cat.items.map(function(it){ return "<li>"+esc(it)+"</li>"; }).join("");
+    return '<div class="modal__cat"><div class="modal__cat-label">'+esc(cat.label)+'</div><ul class="cube-list">'+items+'</ul></div>';
+  }).join("");
+
+  var decisions = (p.decisions||[]).map(function(d){ return "<li>"+esc(d)+"</li>"; }).join("");
+  var tools = (p.tools||[]).map(function(tl){ return '<span class="chip chip--mint">'+esc(tl)+'</span>'; }).join("");
+  var video = p.video ? (
+    '<div class="modal__video">'+
+      '<iframe src="https://www.youtube-nocookie.com/embed/'+p.video+'" title="'+esc(p.title)+'" '+
+      'frameborder="0" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" '+
+      'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'+
+    '</div>'
+  ) : "";
+
+  return ''+
+  '<button type="button" class="modal__close" id="modalCloseBtn" aria-label="'+t("labels.close")+'">&times;</button>'+
+  '<div class="eyebrow modal__eyebrow"><span class="cube-ico" aria-hidden="true"></span><span>'+esc(p.org)+'</span></div>'+
+  '<h3 class="modal__title">'+esc(p.title)+'</h3>'+
+  '<div class="modal__meta">'+metaChips(p)+'</div>'+
+  video+
+  (links ? '<div class="modal__links">'+links+'</div>' : '')+
+  '<p class="modal__concept">'+esc(p.concept)+'</p>'+
+  '<div class="modal__section">'+
+    '<div class="modal__section-label"><span class="cube-ico" aria-hidden="true"></span><span>'+t("labels.responsibilities")+'</span></div>'+
+    categories+
+  '</div>'+
+  '<div class="modal__section">'+
+    '<div class="modal__section-label"><span class="cube-ico" aria-hidden="true"></span><span>'+t("labels.decisions")+'</span></div>'+
+    '<ul class="cube-list">'+decisions+'</ul>'+
+  '</div>'+
+  '<div class="modal__tools">'+tools+'</div>';
+}
+
+var modalOverlay, modalContent, lastFocused;
+function openModal(id){
+  var p = findProject(id);
+  if(!p) return;
+  lastFocused = document.activeElement;
+  modalContent.innerHTML = renderModal(p);
+  modalOverlay.classList.add("is-open");
+  document.body.style.overflow = "hidden";
+  var closeBtn = document.getElementById("modalCloseBtn");
+  if(closeBtn){ closeBtn.addEventListener("click", closeModal); closeBtn.focus(); }
+}
+function closeModal(){
+  modalOverlay.classList.remove("is-open");
+  document.body.style.overflow = "";
+  if(lastFocused) lastFocused.focus();
+}
+
+function renderExperience(){
+  var el = document.getElementById("experienceGrid");
+  el.innerHTML = EXPERIENCE[lang].map(function(e){
+    var chipClass = e.type === "commercial" ? "chip--teal" : "chip--cyan";
+    var chipLabel = e.type === "commercial" ? t("labels.commercial") : t("labels.leadership");
+    var bullets = e.bullets.map(function(b){ return "<li>"+esc(b)+"</li>"; }).join("");
+    return ''+
+    '<div class="exp-card notch">'+
+      '<div class="exp-card__top">'+
+        '<div>'+
+          '<h3 class="exp-card__org">'+esc(e.org)+'</h3>'+
+          '<div class="exp-card__role">'+esc(e.role)+'</div>'+
+        '</div>'+
+        '<span class="chip '+chipClass+'">'+esc(chipLabel)+'</span>'+
+      '</div>'+
+      '<div class="exp-card__period">'+esc(e.period)+'</div>'+
+      '<p class="exp-card__blurb">'+esc(e.blurb)+'</p>'+
+      '<ul class="cube-list">'+bullets+'</ul>'+
+    '</div>';
+  }).join("");
+}
+
+function renderTools(){
+  var el = document.getElementById("toolsGrid");
+  el.innerHTML = TOOLS[lang].map(function(group){
+    var chips = group.items.map(function(it){
+      return '<div class="tool-chip"><span class="cube-ico" aria-hidden="true"></span><span>'+esc(it)+'</span></div>';
+    }).join("");
+    return '<div class="tools__group notch"><div class="tools__group-title">'+esc(group.title)+'</div><div class="tools__chips">'+chips+'</div></div>';
+  }).join("");
+}
+
+var SCROLL_SECTION_IDS = ["home","projects","experience","tools","contact"];
+var NAV_OFFSET = 80;
+
+function getScrollAnchor(){
+  var y = window.scrollY + NAV_OFFSET;
+  var chosen = null;
+  for(var i=0;i<SCROLL_SECTION_IDS.length;i++){
+    var el = document.getElementById(SCROLL_SECTION_IDS[i]);
+    if(el && el.offsetTop <= y) chosen = el;
+  }
+  if(!chosen) return null;
+  return {id: chosen.id, delta: y - chosen.offsetTop};
+}
+function restoreScrollAnchor(anchor){
+  if(!anchor) return;
+  var el = document.getElementById(anchor.id);
+  if(!el) return;
+  var target = Math.max(el.offsetTop + anchor.delta - NAV_OFFSET, 0);
+  window.scrollTo({top: target, left:0, behavior:"auto"});
+}
+
+function setLang(l){
+  var anchor = getScrollAnchor();
+  lang = l;
+  document.getElementById("langPt").classList.toggle("is-active", l === "pt");
+  document.getElementById("langEn").classList.toggle("is-active", l === "en");
+  applyStaticI18n();
+  renderHeroTags();
+  renderProjects();
+  renderExperience();
+  renderTools();
+  closeModal();
+  restoreScrollAnchor(anchor);
+}
+
+/* ============================================================
+   SCROLL REVEAL
+   ============================================================ */
+function initReveal(){
+  var items = document.querySelectorAll(".reveal");
+  if(!("IntersectionObserver" in window)){
+    items.forEach(function(el){ el.classList.add("is-visible"); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){ entry.target.classList.add("is-visible"); io.unobserve(entry.target); }
+    });
+  }, {threshold:.12});
+  items.forEach(function(el){ io.observe(el); });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.addEventListener("DOMContentLoaded", function(){
+  document.getElementById("year").textContent = new Date().getFullYear();
+  modalOverlay = document.getElementById("modalOverlay");
+  modalContent = document.getElementById("modalContent");
+
+  document.getElementById("langPt").addEventListener("click", function(){ setLang("pt"); });
+  document.getElementById("langEn").addEventListener("click", function(){ setLang("en"); });
+
+  var navEl = document.getElementById("nav");
+  var navToggle = document.getElementById("navToggle");
+  navToggle.addEventListener("click", function(){
+    var open = navEl.classList.toggle("nav--open");
+    navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.querySelectorAll(".nav__link").forEach(function(link){
+    link.addEventListener("click", function(){ navEl.classList.remove("nav--open"); });
+  });
+
+  ["commercialGrid","personalGrid"].forEach(function(gridId){
+    document.getElementById(gridId).addEventListener("click", function(e){
+      var btn = e.target.closest("[data-open-modal]");
+      if(btn) openModal(btn.getAttribute("data-open-modal"));
+    });
+  });
+
+  modalOverlay.addEventListener("click", function(e){
+    if(e.target === modalOverlay) closeModal();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && modalOverlay.classList.contains("is-open")) closeModal();
+  });
+
+  setLang("pt");
+  initReveal();
+});
+
+})();
+
+</script>
+</body>
+</html>
